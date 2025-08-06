@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MONEY BUILDER SIP CALCULATOR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f0fff4, #e8f5e8);
+            color: #2d5016;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            box-shadow: 0 4px 15px rgba(34, 139, 34, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .calculator-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(34, 139, 34, 0.1);
+            padding: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin: 0 0.25rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d5016;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #f0fff4;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 139, 34, 0.3);
+        }
+
+        .calculator-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .calculator-panel, .result-panel {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(34, 139, 34, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2d5016;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #228B22;
+            box-shadow: 0 0 10px rgba(34, 139, 34, 0.2);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(34, 139, 34, 0.3);
+        }
+
+        .result-panel h3 {
+            color: #228B22;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: #f0fff4;
+            border-radius: 8px;
+            border-left: 4px solid #228B22;
+        }
+
+        .result-item span:first-child {
+            font-weight: 600;
+            color: #2d5016;
+        }
+
+        .result-item span:last-child {
+            font-weight: bold;
+            color: #228B22;
+            font-size: 1.1rem;
+        }
+
+        .education-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(34, 139, 34, 0.1);
+            margin-top: 2rem;
+        }
+
+        .education-section h2 {
+            color: #228B22;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .education-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .education-card {
+            background: #f0fff4;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #228B22;
+            transition: transform 0.3s ease;
+        }
+
+        .education-card.money-tip {
+            background: linear-gradient(135deg, #f0fff4, #e8f8f5);
+            border-left: 5px solid #FFD700;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .education-card.money-tip::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #FFD700, #FFA500);
+            color: #2d5016;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .profit-box {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .mutual-fund-section {
+            background: linear-gradient(135deg, #ffffff, #f8fff8);
+            border: 2px solid #228B22;
+        }
+
+        .mf-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            background: #f0fff4;
+            border-radius: 15px;
+            padding: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .mf-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.8rem 1.2rem;
+            margin: 0.25rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2d5016;
+            transition: all 0.3s ease;
+        }
+
+        .mf-tab-btn:hover {
+            background: #e8f5e8;
+            transform: translateY(-2px);
+        }
+
+        .mf-tab-btn.active {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 139, 34, 0.3);
+        }
+
+        .mf-tab-content {
+            display: none;
+        }
+
+        .mf-tab-content.active {
+            display: block;
+        }
+
+        .mf-content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .mf-card {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 12px;
+            border-left: 4px solid #32CD32;
+            box-shadow: 0 6px 20px rgba(34, 139, 34, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .mf-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(34, 139, 34, 0.15);
+        }
+
+        .mf-card h4 {
+            color: #228B22;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mf-card p {
+            line-height: 1.7;
+            color: #2d5016;
+        }
+
+        .mf-highlight {
+            background: linear-gradient(120deg, #90EE90, #32CD32);
+            color: #1a4010;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculator-tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                margin: 0.25rem 0;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>MONEY BUILDER SIP CALCULATOR</h1>
+        <p>Apna Financial Future Build Karne Ka Smart Tarika</p>
+    </div>
+
+    <div class="container">
+        <div class="calculator-tabs">
+            <button class="tab-btn active" onclick="switchTab('sip')">SIP Calculator</button>
+            <button class="tab-btn" onclick="switchTab('lumpsum')">Lumpsum Calculator</button>
+            <button class="tab-btn" onclick="switchTab('swp')">SWP Calculator</button>
+            <button class="tab-btn" onclick="switchTab('goal')">Goal Based SIP</button>
+        </div>
+
+        <!-- SIP Calculator -->
+        <div id="sip" class="tab-content active">
+            <div class="calculator-content">
+                <div class="calculator-panel">
+                    <h3>SIP Calculator</h3>
+                    <div class="form-group">
+                        <label>Monthly Investment Amount (₹)</label>
+                        <input type="number" id="sip-amount" value="5000" min="500">
+                    </div>
+                    <div class="form-group">
+                        <label>Investment Period (Years)</label>
+                        <input type="number" id="sip-years" value="10" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Annual Return (%)</label>
+                        <input type="number" id="sip-return" value="12" min="1" max="30" step="0.1">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateSIP()">Calculate SIP</button>
+                </div>
+                <div class="result-panel">
+                    <h3>SIP Results</h3>
+                    <div id="sip-results">
+                        <div class="result-item">
+                            <span>Total Investment:</span>
+                            <span id="sip-invested">₹6,00,000</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Total Returns:</span>
+                            <span id="sip-returns">₹5,16,781</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Maturity Amount:</span>
+                            <span id="sip-maturity">₹11,16,781</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lumpsum Calculator -->
+        <div id="lumpsum" class="tab-content">
+            <div class="calculator-content">
+                <div class="calculator-panel">
+                    <h3>Lumpsum Calculator</h3>
+                    <div class="form-group">
+                        <label>Investment Amount (₹)</label>
+                        <input type="number" id="lump-amount" value="100000" min="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Investment Period (Years)</label>
+                        <input type="number" id="lump-years" value="10" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Annual Return (%)</label>
+                        <input type="number" id="lump-return" value="12" min="1" max="30" step="0.1">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateLumpsum()">Calculate Lumpsum</button>
+                </div>
+                <div class="result-panel">
+                    <h3>Lumpsum Results</h3>
+                    <div id="lump-results">
+                        <div class="result-item">
+                            <span>Initial Investment:</span>
+                            <span id="lump-invested">₹1,00,000</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Total Returns:</span>
+                            <span id="lump-returns">₹2,10,584</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Maturity Amount:</span>
+                            <span id="lump-maturity">₹3,10,584</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SWP Calculator -->
+        <div id="swp" class="tab-content">
+            <div class="calculator-content">
+                <div class="calculator-panel">
+                    <h3>SWP Calculator</h3>
+                    <div class="form-group">
+                        <label>Initial Investment (₹)</label>
+                        <input type="number" id="swp-amount" value="1000000" min="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Withdrawal (₹)</label>
+                        <input type="number" id="swp-withdrawal" value="8000" min="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Annual Return (%)</label>
+                        <input type="number" id="swp-return" value="12" min="1" max="30" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Withdrawal Period (Years)</label>
+                        <input type="number" id="swp-years" value="15" min="1" max="50">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateSWP()">Calculate SWP</button>
+                </div>
+                <div class="result-panel">
+                    <h3>SWP Results</h3>
+                    <div id="swp-results">
+                        <div class="result-item">
+                            <span>Initial Investment:</span>
+                            <span id="swp-invested">₹10,00,000</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Total Withdrawals:</span>
+                            <span id="swp-withdrawn">₹14,40,000</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Remaining Balance:</span>
+                            <span id="swp-balance">₹15,85,427</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Goal Based SIP -->
+        <div id="goal" class="tab-content">
+            <div class="calculator-content">
+                <div class="calculator-panel">
+                    <h3>Goal Based SIP Calculator</h3>
+                    <div class="form-group">
+                        <label>Target Amount (₹)</label>
+                        <input type="number" id="goal-target" value="2000000" min="50000">
+                    </div>
+                    <div class="form-group">
+                        <label>Time to Achieve Goal (Years)</label>
+                        <input type="number" id="goal-years" value="15" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Annual Return (%)</label>
+                        <input type="number" id="goal-return" value="12" min="1" max="30" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Current Savings (₹)</label>
+                        <input type="number" id="goal-current" value="0" min="0">
+                    </div>
+                    <button class="calculate-btn" onclick="calculateGoal()">Calculate Required SIP</button>
+                </div>
+                <div class="result-panel">
+                    <h3>Goal Based Results</h3>
+                    <div id="goal-results">
+                        <div class="result-item">
+                            <span>Required Monthly SIP:</span>
+                            <span id="goal-sip">₹5,467</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Total Investment:</span>
+                            <span id="goal-invested">₹9,84,060</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Target Amount:</span>
+                            <span id="goal-amount">₹20,00,000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Money Making Tips Section -->
+        <div class="education-section">
+            <h2>💰 Paisa Kaise Badhaye - Money Making Tips</h2>
+            <div class="education-cards">
+                <div class="education-card money-tip">
+                    <div class="card-icon">📈</div>
+                    <h3>SIP - Paisa Double Karne ka Formula!</h3>
+                    <p><strong>Simple Example:</strong> Agar aap ₹5,000 monthly invest karte hai 15 saal tak (12% return), to aapko milega <span class="highlight">₹25 Lakh!</span> Sirf ₹9 lakh invest karke ₹16 lakh extra profit! SIP matlab हर महीने थोड़ा invest करो, बड़ा फायदा पाओ!</p>
+                    <div class="profit-box">✨ Monthly ₹5K = Future में ₹25L</div>
+                </div>
+                <div class="education-card money-tip">
+                    <div class="card-icon">💎</div>
+                    <h3>Lumpsum - Ek Saath Bada Dhamaka!</h3>
+                    <p><strong>Power Move:</strong> Bonus मिला? Wedding gift मिली? तुरंत Lumpsum करो! ₹1 lakh invest करके 10 साल में ₹3 lakh बनाओ। <span class="highlight">200% Growth!</span> लेकिन सही timing चाहिए - market down हो तो best!</p>
+                    <div class="profit-box">🚀 ₹1L Today = ₹3L in 10 Years</div>
+                </div>
+                <div class="education-card money-tip">
+                    <div class="card-icon">🏦</div>
+                    <h3>SWP - Monthly Salary Without Job!</h3>
+                    <p><strong>Retirement Formula:</strong> ₹50 lakh invest करके हर महीने ₹40,000 निकालो! आपका principal भी safe रहेगा। <span class="highlight">Lifetime Income!</span> Bank FD से 3x ज्यादा income मिलेगी।</p>
+                    <div class="profit-box">💸 ₹50L Investment = ₹40K Monthly Forever</div>
+                </div>
+                <div class="education-card money-tip">
+                    <div class="card-icon">🎯</div>
+                    <h3>Goal Based - Dream को Reality बनाओ!</h3>
+                    <p><strong>Smart Planning:</strong> 5 साल में car चाहिए? ₹15 lakh target? बस ₹20,000 monthly SIP करो! <span class="highlight">Dream Achieved!</span> Calculator बताएगा exact amount - कोई guesswork नहीं!</p>
+                    <div class="profit-box">🏆 Fixed Goal = Fixed Monthly Amount</div>
+                </div>
+                <div class="education-card money-tip">
+                    <div class="card-icon">⚡</div>
+                    <h3>Compound Interest - Money का Superpower!</h3>
+                    <p><strong>Magic Formula:</strong> Early Start = Big Reward! 25 years age में ₹5K monthly vs 35 years में ₹10K monthly - पहला वाला जीतेगा! <span class="highlight">Time है Real Money!</span> जितनी जल्दी शुरू करोगे, उतना ज्यादा मिलेगा।</p>
+                    <div class="profit-box">⏰ Start Early = Get Rich Guaranteed</div>
+                </div>
+                <div class="education-card money-tip">
+                    <div class="card-icon">⚖️</div>
+                    <h3>Risk vs Return - Game समझो!</h3>
+                    <p><strong>Smart Balance:</strong> Young हो? 80% Equity funds + 20% Debt funds. Retirement के पास? 50-50 split करो। <span class="highlight">Risk लो तो Reward मिलेगा!</span> Bank FD में 6%, Mutual Fund में 12-15%!</p>
+                    <div class="profit-box">🎲 Smart Risk = Big Returns</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mutual Fund Learning Section -->
+        <div class="education-section mutual-fund-section">
+            <h2>📚 Mutual Fund Complete Guide - A to Z Knowledge</h2>
+            <div class="mf-tabs">
+                <button class="mf-tab-btn active" onclick="switchMFTab('basics')">🏠 Basics</button>
+                <button class="mf-tab-btn" onclick="switchMFTab('types')">📊 Types</button>
+                <button class="mf-tab-btn" onclick="switchMFTab('howto')">🛠️ How to Start</button>
+                <button class="mf-tab-btn" onclick="switchMFTab('mistakes')">⚠️ Common Mistakes</button>
+            </div>
+
+            <div id="basics" class="mf-tab-content active">
+                <div class="mf-content-grid">
+                    <div class="mf-card">
+                        <h4>🤔 Mutual Fund Kya Hai?</h4>
+                        <p><strong>आसान भाषा में:</strong> जैसे आप society में flat खरीदते हैं, वैसे ही mutual fund में आप units खरीदते हैं। आपका पैसा professional fund manager के पास जाता है जो stocks और bonds में invest करता है। <span class="mf-highlight">एक साथ हजारों लोग मिलकर investment करते हैं!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>💡 Kaise Work करता है?</h4>
+                        <p><strong>Step by step:</strong> आप पैसा देते हैं → Fund manager stocks खरीदता है → Companies profit करती हैं → आपको returns मिलते हैं! <span class="mf-highlight">Professional management + Diversification = Better Returns!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>💰 Bank FD vs Mutual Fund</h4>
+                        <p><strong>तुलना:</strong><br>
+                        • Bank FD: 6-7% return, Tax ज्यादा, Safe<br>
+                        • Mutual Fund: 12-15% return, Tax benefits, थोड़ा risk<br>
+                        <span class="mf-highlight">₹1 lakh FD में = 10 साल में ₹2L, MF में = ₹3.5L!</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="types" class="mf-tab-content">
+                <div class="mf-content-grid">
+                    <div class="mf-card">
+                        <h4>🚀 Equity Funds - High Growth</h4>
+                        <p><strong>Best for:</strong> Young people, Long term goals (5+ years)<br>
+                        <strong>Expected Return:</strong> 12-15% annually<br>
+                        <strong>Risk:</strong> Medium to High<br>
+                        <span class="mf-highlight">सबसे ज्यादा wealth creation यहीं होती है!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>🛡️ Debt Funds - Safe & Steady</h4>
+                        <p><strong>Best for:</strong> Conservative investors, Short term goals<br>
+                        <strong>Expected Return:</strong> 7-9% annually<br>
+                        <strong>Risk:</strong> Low<br>
+                        <span class="mf-highlight">Bank FD से better option!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>⚖️ Hybrid Funds - Best of Both</h4>
+                        <p><strong>Best for:</strong> Balanced approach चाहने वाले<br>
+                        <strong>Expected Return:</strong> 10-12% annually<br>
+                        <strong>Risk:</strong> Medium<br>
+                        <span class="mf-highlight">Beginners के लिए perfect!</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="howto" class="mf-tab-content">
+                <div class="mf-content-grid">
+                    <div class="mf-card">
+                        <h4>📄 Step 1: Documents Ready Karo Boss!</h4>
+                        <p><strong>"Taiyaari Half Victory Hai!"</strong><br>
+                        Yaar, simple sa kaam hai - bas ye 3 cheezein ready rakhna:<br>
+                        • ✅ <strong>Aadhar Card</strong> - Identity ka proof hai<br>
+                        • ✅ <strong>PAN Card</strong> - Tax wala important document<br>
+                        • ✅ <strong>Bank Account Details</strong> - Paisa kidhar se jayega aur aayega, wo clear hona chahiye<br>
+                        <span class="mf-highlight">Pro Tip: Sab documents ki photocopy bhi ready rakho, just in case!</span> 📋</p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>📞 Step 2: Humse Contact Karo - We're Just a Call Away!</h4>
+                        <p><strong>"Dost ki madad, sirf ek call mein!"</strong><br>
+                        Confusion ho ya koi bhi question - direct contact karo:<br><br>
+                        📱 <strong>Call Karo:</strong> <span class="contact-highlight">7007280043</span><br>
+                        📧 <strong>Email Bhejo:</strong> <span class="contact-highlight">sanjay3119@gmail.com</span><br><br>
+                        <span class="mf-highlight">Don't be shy, hum yahan tumhare liye hi hain! Call karo aur apne sapno ki investment start karo</span> ✨</p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>🧘‍♂️ Step 3: Relax Karo Aur Breathe!</h4>
+                        <p><strong>"Tension Ki Koi Baat Nahi - We Got Your Back!"</strong><br>
+                        Ab bas chill karo yaar! Humne sab handle kar liya hai:<br>
+                        • ✅ Paperwork - We'll sort it out<br>
+                        • ✅ Best plans - Hum suggest karenge<br>
+                        • ✅ Regular updates - Tumhe milte rahenge<br><br>
+                        Just sit back, relax aur breathe... 🌬️<br>
+                        <span class="mf-highlight">Your money is going to grow while you sleep! 💤💸</span><br><br>
+                        🎯 <strong>Final Gyan:</strong><br>
+                        <em>"Investment ka game patience ka hai, bro! Today you plant, tomorrow you enjoy the fruits!"</em><br>
+                        <strong>Ready ho? Let's make your money work for YOU! 🚀</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mistakes" class="mf-tab-content">
+                <div class="mf-content-grid">
+                    <div class="mf-card">
+                        <h4>❌ Mistake 1: Short Term में Exit</h4>
+                        <p><strong>Problem:</strong> 1-2 साल में exit करना<br>
+                        <strong>Solution:</strong> कम से कम 5 साल wait करें। <span class="mf-highlight">Patience ही wealth creation की key है!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>❌ Mistake 2: Too Many Funds</h4>
+                        <p><strong>Problem:</strong> 10-15 funds में invest करना<br>
+                        <strong>Solution:</strong> 3-4 अच्छे funds काफी हैं। <span class="mf-highlight">Quality over quantity!</span></p>
+                    </div>
+                    <div class="mf-card">
+                        <h4>❌ Mistake 3: SIP Stop करना</h4>
+                        <p><strong>Problem:</strong> Market down में SIP stop करना<br>
+                        <strong>Solution:</strong> Down market में ज्यादा units मिलते हैं! <span class="mf-highlight">Continue रखें, double benefit होगा!</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab and mark button as active
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function formatCurrency(amount) {
+            return '₹' + Math.round(amount).toLocaleString('en-IN');
+        }
+
+        function calculateSIP() {
+            const monthlyAmount = parseFloat(document.getElementById('sip-amount').value);
+            const years = parseFloat(document.getElementById('sip-years').value);
+            const annualReturn = parseFloat(document.getElementById('sip-return').value);
+            
+            const monthlyReturn = annualReturn / 12 / 100;
+            const months = years * 12;
+            
+            const futureValue = monthlyAmount * (((1 + monthlyReturn) ** months - 1) / monthlyReturn) * (1 + monthlyReturn);
+            const totalInvested = monthlyAmount * months;
+            const totalReturns = futureValue - totalInvested;
+            
+            document.getElementById('sip-invested').textContent = formatCurrency(totalInvested);
+            document.getElementById('sip-returns').textContent = formatCurrency(totalReturns);
+            document.getElementById('sip-maturity').textContent = formatCurrency(futureValue);
+        }
+
+        function calculateLumpsum() {
+            const amount = parseFloat(document.getElementById('lump-amount').value);
+            const years = parseFloat(document.getElementById('lump-years').value);
+            const annualReturn = parseFloat(document.getElementById('lump-return').value);
+            
+            const futureValue = amount * Math.pow(1 + annualReturn/100, years);
+            const totalReturns = futureValue - amount;
+            
+            document.getElementById('lump-invested').textContent = formatCurrency(amount);
+            document.getElementById('lump-returns').textContent = formatCurrency(totalReturns);
+            document.getElementById('lump-maturity').textContent = formatCurrency(futureValue);
+        }
+
+        function calculateSWP() {
+            const initialAmount = parseFloat(document.getElementById('swp-amount').value);
+            const monthlyWithdrawal = parseFloat(document.getElementById('swp-withdrawal').value);
+            const annualReturn = parseFloat(document.getElementById('swp-return').value);
+            const years = parseFloat(document.getElementById('swp-years').value);
+            
+            const monthlyReturn = annualReturn / 12 / 100;
+            const months = years * 12;
+            
+            let balance = initialAmount;
+            let totalWithdrawn = 0;
+            
+            for (let i = 0; i < months; i++) {
+                balance = balance * (1 + monthlyReturn) - monthlyWithdrawal;
+                totalWithdrawn += monthlyWithdrawal;
+                if (balance <= 0) break;
+            }
+            
+            document.getElementById('swp-invested').textContent = formatCurrency(initialAmount);
+            document.getElementById('swp-withdrawn').textContent = formatCurrency(totalWithdrawn);
+            document.getElementById('swp-balance').textContent = formatCurrency(Math.max(0, balance));
+        }
+
+        function calculateGoal() {
+            const targetAmount = parseFloat(document.getElementById('goal-target').value);
+            const years = parseFloat(document.getElementById('goal-years').value);
+            const annualReturn = parseFloat(document.getElementById('goal-return').value);
+            const currentSavings = parseFloat(document.getElementById('goal-current').value);
+            
+            const monthlyReturn = annualReturn / 12 / 100;
+            const months = years * 12;
+            
+            const futureValueOfCurrent = currentSavings * Math.pow(1 + annualReturn/100, years);
+            const remainingTarget = targetAmount - futureValueOfCurrent;
+            
+            const requiredMonthlySIP = remainingTarget / (((1 + monthlyReturn) ** months - 1) / monthlyReturn);
+            const totalInvestment = requiredMonthlySIP * months + currentSavings;
+            
+            document.getElementById('goal-sip').textContent = formatCurrency(Math.max(0, requiredMonthlySIP));
+            document.getElementById('goal-invested').textContent = formatCurrency(totalInvestment);
+            document.getElementById('goal-amount').textContent = formatCurrency(targetAmount);
+        }
+
+        function switchMFTab(tabName) {
+            // Hide all mutual fund tab contents
+            const mfTabContents = document.querySelectorAll('.mf-tab-content');
+            mfTabContents.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all mutual fund buttons
+            const mfTabBtns = document.querySelectorAll('.mf-tab-btn');
+            mfTabBtns.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab and mark button as active
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Initialize with default calculations
+        calculateSIP();
+        calculateLumpsum();
+        calculateSWP();
+        calculateGoal();
+    </script>
+</body>
+</html>
